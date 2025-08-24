@@ -1,38 +1,350 @@
-.App {
-  text-align: center;
+@import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@500&family=Roboto:wght@400;700&display=swap');
+
+:root {
+  --brand: #40f2ff;
+  --brand2: #59f3e6;
+  --bg: #0d1017;
+  --bg-light: #131313;
+  --text-main: #f8fafd;
+  --text-dim: #bdbdbdbb;
+  --correct-bg: #161838f8;
+  --correct-fg: #b8f3d5;
+  --incorrect-bg: #3b1919ef;
+  --incorrect-fg: #f78a8a;
+  --active-bg: #fffbe933;
+  --active-border: #3874ff;
+  --untouched-fg: #8c95b3;
+  --muted: #687385cc;
+  --ease: cubic-bezier(.65,0,.35,1);
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+html, body, #root, .bg-root {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    repeating-linear-gradient(135deg, #23262722 0px, #23262711 2px, transparent 2px, transparent 32px),
+    repeating-linear-gradient(-45deg, #24272a0f 0px, #24272a12 2px, transparent 2px, transparent 32px),
+    var(--bg);
+  color: var(--text-main);
+  font-family: 'Roboto', Arial, sans-serif;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+/* Containerless, edge-to-edge layout */
+.bg-root {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Accent bar at top */
+.accentbar {
+  background: linear-gradient(90deg, var(--brand), var(--brand2));
+  height: 5px;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+}
+
+/* Header: tight, Google/Material style */
+.sticky-header {
+  padding: 2.1rem 0 0.7rem 0;
+  background: transparent;
+  text-align: center;
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  backdrop-filter: blur(2px);
+}
+.sticky-header h1 {
+  font-family: 'Roboto', 'Fira Mono', monospace, sans-serif;
+  font-size: 2.4rem;
+  font-weight: bold;
+  margin: 0;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.10em;
+  color: var(--brand);
+}
+.brand { color: var(--brand);}
+.brand2 { color: var(--brand2);}
+.subtitle {
+  display: inline-block;
+  color: var(--muted);
+  margin-bottom: 0.22em;
+  margin-left: .28em;
+  font-size: 0.97rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: .67;
+}
+
+/* Mode/timer bar: clean, modern buttons */
+.mode-bar {
+  margin-top: 1.0rem;
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+}
+.mode-btn {
+  background: var(--bg-light);
+  border: none;
+  color: var(--brand2);
+  font-size: 1.11em;
+  font-family: inherit;
+  padding: .36em 1.4em;
+  border-radius: 1.7em;
+  outline: none;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: .01em;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 7px #0e232313;
+  transition:
+    border 0.16s,
+    color 0.16s,
+    background 0.14s,
+    box-shadow 0.16s,
+    opacity 0.14s var(--ease);
+}
+.mode-btn .btn-sec { font-size: .66em; color: var(--text-dim); margin-left: .23em; }
+.mode-btn.active,
+.mode-btn:focus-visible {
+  border: 2px solid var(--brand);
+  box-shadow: 0 1px 12px var(--brand2)56;
+  background: #232323;
+  color: var(--brand);
+}
+.mode-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Main area: wide, simple spacing */
+main {
+  width: 100vw;
+  margin: 0 auto;
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 440px;
+}
+
+/* Test area: edge-to-edge, wide, padding scales smoothly */
+.testwrap {
+  margin: 2.1em auto 0 auto;
+  max-width: 1200px;
+  width: 98vw;
+  padding: 0 2vw;
+  position: relative;
+  background: none !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+/* Results overlay for test complete (not relevant for word highlight but kept for completion) */
+.test-done-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #232627ee 45%, #26292e99 100%);
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  z-index: 20;
+  border-radius: 1.2em;
+  pointer-events: none;
+  opacity: 0.95;
+  font-size: 2.05em;
+  color: #ffd638;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 7px 28px #000a;
+  transition: opacity 0.28s;
+  backdrop-filter: blur(2px);
 }
 
-.App-link {
-  color: #61dafb;
+/* Word row/area: ultra-modern, monospaced, feels like Monkeytype! */
+.word-list-pro {
+  font-family: 'Fira Mono', monospace;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.06em .44em;
+  line-height: 2.28em;
+  margin-bottom: 2.4em;
+  min-height: 3.5em;
+  font-size: 1.26em;
+  word-break: break-all;
+  user-select: none;
+  outline: none;
+  position: relative;
+  z-index: 3;
+  letter-spacing: 0.035em;
+}
+.word {
+  position: relative;
+  padding: 1px 11px 2px 11px;
+  margin: 0 1px;
+  border-radius: 3px;
+  transition:
+    background 0.20s, color 0.15s,
+    box-shadow 0.18s var(--ease),
+    outline 0.13s;
+  font-family: inherit;
+  z-index: 1;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.word.current-pro {
+  background: var(--active-bg);
+  color: #666667;
+  font-weight: 800;
+  z-index: 50;
+}
+
+.word.correct {
+  background: var(--correct-bg);
+  color: var(--correct-fg);
+  font-weight: 600;
+  outline: 2px solid #67f4be85;
+  box-shadow: 0 1px 10px #25e89812;
+}
+.word.incorrect {
+  background: var(--incorrect-bg);
+  color: var(--incorrect-fg);
+  font-weight: 600;
+  outline: 2px solid #e1767628;
+  box-shadow: 0 1px 7px #f78a8a11;
+}
+
+.word:not(.current-pro):not(.correct):not(.incorrect) {
+  color: var(--untouched-fg);
+  background: none;
+  opacity: 0.94;
+}
+
+.word.hovered-past-word {
+  background: linear-gradient(90deg, #fafeff60,#59f3e666 85%,transparent);
+  color: #12284e !important;
+  font-weight: 700;
+  outline: 2.2px solid #59f3e6;
+  z-index: 10;
+}
+.word.hovered-past-word:active {
+  filter: brightness(1.11) saturate(1.12);
+}
+
+/* No letters are cut off! Always enough room inside each capsule. */
+.word, .word .letter { white-space: pre; }
+
+/* Letter coloring for per-char feedback (active word) */
+.letter {
+  position: relative;
+  font-family: inherit;
+}
+.letter.correct { color: var(--correct-fg);}
+.letter.incorrect { color: var(--incorrect-fg);}
+.letter {
+  font-weight: 700;
+  transition: color 0.14s;
+}
+
+/* Typing input is hidden, but always present for focus/cursor */
+.typing-input-pro {
+  opacity: 0; position: absolute; pointer-events: none; z-index: -1;
+}
+
+/* Edge-aligned, pro stats bar */
+.pro-stats-bar {
+  padding: 0 3vw;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-dim);
+  margin-top: 2.7em;
+  font-size: 1.13em;
+}
+.pro-main-btn {
+  background: var(--brand2);
+  color: #191a18;
+  border: none;
+  border-radius: 16px;
+  font-size: 1em;
+  font-family: inherit;
+  font-weight: 700;
+  padding: 0.52em 2.1em;
+  cursor: pointer;
+  box-shadow: 0 2px 12px #0c6 0;
+  transition: filter 0.19s, background 0.18s;
+}
+.pro-main-btn:hover {
+  filter: brightness(1.10);
+}
+
+/* Timer */
+.timer-text {
+  text-align: center;
+  margin-bottom: 2.3em;
+  font-size: 2.3em;
+  color: #ffd638;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+footer {
+  padding: 1.6rem 0 1.2rem 0;
+  text-align: center;
+  color: var(--muted);
+}
+.footer-credit {
+  color: var(--text-dim);
+  font-size: 1em;
+  opacity: .81;
+  user-select: none;
+}
+
+::-webkit-scrollbar { width: 7px; background: #222;}
+::-webkit-scrollbar-thumb { background: #333; border-radius: 7px;}
+
+@media (max-width: 700px) {
+  .testwrap { margin: 1.0em .08em 1.1em .08em; padding: 0 0.1em; max-width: 100vw;}
+  .word-list-pro { font-size: 1.04em; gap: 0.55em 0.18em; }
+  main { min-height: unset; }
+  .sticky-header h1 { font-size: 2.1em;}
+}
+
+
+.result-tile {
+  background: #181b22dd;
+  border-radius: 1.1em;
+  padding: 0.8em 1.44em 0.7em 1.44em;
+  margin: 0 0.13em;
+  box-shadow: 0 2px 18px #0004;
+  min-width: 95px;
+  flex: 0 1 auto;
+}
+.result-label {
+  color: #bdbdbd;
+  font-size: 1em;
+  font-weight: 500;
+  margin-bottom: .16em;
+  letter-spacing: 0.06em;
+}
+.result-value {
+  color: #f7f7fa;
+  font-family: 'Fira Mono', monospace;
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-top: 0.09em;
+}
+
+/* Graph container, already included above */
+.results-graph-outer {
+  /* style provided inline in Results.js, you can copy here if you prefer */
+  /* see Results.js for styles */
 }
